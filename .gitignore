@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# local database (rebuilt automatically from seed data and the OSM snapshot)
+data/*.db
+data/*.db-*
+
+# secrets
+.env
+.env.local
+.env.*.local
+
+npm-debug.log*
+.DS_Store

@@ -1,9 +1,9 @@
 # Food Nearby — Product Requirements (PRD)
 
-**Document:** PRD.md
-**Version:** 1.1
-**Status:** Revised draft
-**Product:** Food Nearby
+**Document:** PRD.md  
+**Version:** 1.2  
+**Status:** MVP in development  
+**Product:** Food Nearby  
 **Related:** BUSINESS_RULES.md (source of truth for business logic)
 
 ---
@@ -52,17 +52,20 @@ AI coding assistants should use this document to understand what each feature mu
 - Guaranteed real-time dish availability.
 - Platform reviews and ratings (provider ratings may be shown with attribution).
 
-## 1.5 Data Sourcing (decisions required before development)
+## 1.5 Data Sourcing
 
-The core feature depends on data that no map provider supplies. These decisions must be recorded here before implementation starts. See BUSINESS_RULES.md BR-061 to BR-063.
+The core feature depends on data that no map provider supplies. See BUSINESS_RULES.md BR-061 to BR-063.
 
 | Data | Source | Status |
 |---|---|---|
-| Restaurant name, address, coordinates, hours, provider rating | External place provider (e.g. Google Places, Mapbox, OpenStreetMap) | **Decision needed:** choose a provider and document which fields may be stored and for how long |
-| Food records and categories | Seeded by the team (seed script or admin form) | Planned |
-| Restaurant-food relationships | Entered and verified by administrators; later supplemented by user reports | Planned |
-| Dish prices | Entered by administrators per restaurant-food relationship | Planned |
-| Launch area | One city district, fully seeded before launch | **Decision needed:** choose the district |
+| Restaurant name, address, coordinates, hours, phone, website | **OpenStreetMap** (Overpass API snapshot, `data/osm-hoan-kiem.json`). Licensed under the ODbL: data may be stored, attribution "© OpenStreetMap contributors" is required. OSM has no ratings or prices. | **Decided** (2026-12-17) |
+| Map tiles | OpenStreetMap standard tiles (`tile.openstreetmap.org`), with attribution. Fine for development and light use; switch to a commercial tile provider or self-hosted tiles before high-traffic launch (OSM tile usage policy). | Decided for MVP |
+| Food records and categories | Seeded from `src/data/catalog.ts`; admins add or deactivate foods | Implemented |
+| Restaurant-food relationships | Inferred as **unverified** from OSM names and tags at import; verified by administrators | Implemented |
+| Dish prices | Entered by administrators per restaurant-food relationship | Implemented |
+| Launch area | **Hoàn Kiếm district, Hà Nội** | **Decided** (2026-12-17) |
+
+**Tech stack (MVP):** Next.js (App Router) and SQLite through Node's built-in `node:sqlite`. Distances use the haversine formula in shared code, since SQLite has no PostGIS (BR-003). The data layer is kept small so it can move to PostgreSQL/PostGIS later.
 
 **Launch readiness requirement:** before public launch, the launch area must contain enough verified restaurant-food relationships that the common foods in the catalog return at least one verified nearby match.
 
@@ -570,6 +573,7 @@ Do not start implementation until the decisions marked **Decision needed** in se
 |---|---|
 | 1.0 | Initial draft. |
 | 1.1 | Renamed to PRD.md. Added goals, target users, success metrics, non-goals, and data sourcing (1.1–1.5). Added diacritic-insensitive search to US-002. Defined food budget matching in US-010 and moved it to Should Have. Added report rate limiting to US-018. Aligned US-025 verification statuses with BR-015 and added price fields. Reordered the MVP and moved minimal food admin and admin sign-in into it. |
+| 1.2 | Recorded decisions in 1.5: OpenStreetMap as place provider, Hoàn Kiếm (Hà Nội) as launch area, Next.js + SQLite stack. |
 
 ---
 
