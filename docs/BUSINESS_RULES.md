@@ -1,9 +1,9 @@
 # Food Nearby — Business Rules
 
 **Document:** BUSINESS_RULES.md  
-**Version:** 1.1
-**Status:** Revised draft
-**Product:** Food Nearby
+**Version:** 1.2  
+**Status:** MVP in development  
+**Product:** Food Nearby  
 **Related:** PRD.md
 
 ---
@@ -714,8 +714,12 @@ The following values are proposed defaults and should remain configurable:
 | Verification expiry period | 90 days |
 | Price freshness period | 90 days |
 | Default currency | VND |
-| Launch area | **Decision needed** (one district) |
-| Place provider | **Decision needed** (see BR-061) |
+| Launch area | Hoàn Kiếm, Hà Nội (decided 2026-12-17) |
+| Place provider | OpenStreetMap, ODbL (decided 2026-12-17; see BR-061) |
+| Coverage notice distance | 2.5 km from Hoàn Kiếm Lake (BR-063) |
+| Random picker repeat avoidance | Last 8 picks (BR-033) |
+
+All values live in `src/lib/config.ts`.
 
 These are starting assumptions, not confirmed product decisions. Review them before release.
 
@@ -757,6 +761,7 @@ When reporting implementation work, mention the business rule IDs that were impl
 |---|---|
 | 1.0 | Initial draft. |
 | 1.1 | BR-008: diacritic-insensitive search required. BR-010: storage depends on provider terms. BR-017: expiry sets status to Expired. BR-021: food budget matching defined. BR-026: missing-factor handling defined. BR-046: guest reports and rate limiting. Added BR-061 (provider selection), BR-062 (restaurant-food data sourcing), BR-063 (launch area readiness). Added default values for verification expiry, price freshness, currency, launch area, and provider. |
+| 1.2 | Recorded decisions: OpenStreetMap provider, Hoàn Kiếm launch area. Added coverage notice distance and random repeat-avoidance defaults. |
 
 ---
 

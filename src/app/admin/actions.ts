@@ -1,0 +1,117 @@
+"use server";
+
+// Admin server actions. Every action re-checks the admin session on the
+// server (BR-057, BR-058) and validates input on the server (BR-059).
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { checkPassword, createSession, destroySession, requireAdmin, adminEnabled } from "@/lib/auth";
+import {
+  createFood,
+  createLink,
+  deleteLink,
+  parseLinkInput,
+  setFoodActive,
+  updateLink,
+  ValidationError,
+} from "@/lib/admin-data";
+
+function back(path: string, key: "error" | "ok", message: string): never {
+  const sep = path.includes("?") ? "&" : "?";
+  redirect(`${path}${sep}${key}=${encodeURIComponent(message)}`);
+}
+
+function errorMessage(err: unknown): string {
+  if (err instanceof ValidationError) return err.message;
+  console.error("[admin]", err);
+  return "Something went wrong. Please try again.";
+}
+
+// Very small in-memory limiter for login attempts (per server process).
+const attempts = new Map<string, { n: number; until: number }>();
+
+export async function loginAction(formData: FormData) {
+  if (!adminEnabled()) back("/admin/login", "error", "Admin is disabled. Set ADMIN_PASSWORD in .env.local.");
+  const key = "global";
+  const a = attempts.get(key);
+  if (a && a.until > Date.now() && a.n >= 5) back("/admin/login", "error", "Too many attempts. Wait a minute and try again.");
+  const password = String(formData.get("password") ?? "");
+  if (!checkPassword(password)) {
+    const cur = a && a.until > Date.now() ? a : { n: 0, until: Date.now() + 60_000 };
+    attempts.set(key, { n: cur.n + 1, until: cur.until });
+    back("/admin/login", "error", "Wrong password.");
+  }
+  attempts.delete(key);
+  await createSession();
+  redirect("/admin");
+}
+
+export async function logoutAction() {
+  await destroySession();
+  redirect("/admin/login");
+}
+
+function id(v: FormDataEntryValue | null): number {
+  const n = Number(v);
+  if (!Number.isInteger(n) || n <= 0) throw new ValidationError("Invalid id.");
+  return n;
+}
+
+export async function createLinkAction(formData: FormData) {
+  await requireAdmin();
+  let linkId: number;
+  try {
+    linkId = createLink(id(formData.get("restaurantId")), id(formData.get("foodId")), parseLinkInput(formData));
+  } catch (err) {
+    const rq = String(formData.get("rq") ?? "");
+    back(`/admin/links/new?rq=${encodeURIComponent(rq)}&restaurantId=${formData.get("restaurantId") ?? ""}`, "error", errorMessage(err));
+  }
+  revalidatePath("/", "layout");
+  back(`/admin/links/${linkId}`, "ok", "Link saved.");
+}
+
+export async function updateLinkAction(formData: FormData) {
+  await requireAdmin();
+  const linkId = Number(formData.get("id"));
+  try {
+    updateLink(id(formData.get("id")), parseLinkInput(formData));
+  } catch (err) {
+    back(`/admin/links/${linkId}`, "error", errorMessage(err));
+  }
+  revalidatePath("/", "layout");
+  back(`/admin/links/${linkId}`, "ok", "Changes saved.");
+}
+
+export async function deleteLinkAction(formData: FormData) {
+  await requireAdmin();
+  try {
+    deleteLink(id(formData.get("id")));
+  } catch (err) {
+    back("/admin", "error", errorMessage(err));
+  }
+  revalidatePath("/", "layout");
+  back("/admin", "ok", "Link deleted.");
+}
+
+export async function createFoodAction(formData: FormData) {
+  await requireAdmin();
+  let name: string;
+  try {
+    name = createFood(formData);
+  } catch (err) {
+    back("/admin/foods", "error", errorMessage(err));
+  }
+  revalidatePath("/", "layout");
+  back("/admin/foods", "ok", `Added ${name}.`);
+}
+
+export async function toggleFoodAction(formData: FormData) {
+  await requireAdmin();
+  try {
+    setFoodActive(id(formData.get("id")), formData.get("active") === "1");
+  } catch (err) {
+    back("/admin/foods", "error", errorMessage(err));
+  }
+  revalidatePath("/", "layout");
+  back("/admin/foods", "ok", "Food updated.");
+}
