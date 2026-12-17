@@ -5,6 +5,16 @@ Decide what to eat, then find nearby places that serve it. The MVP covers **Hoà
 - Product requirements: [`docs/PRD.md`](docs/PRD.md)
 - Business rules (source of truth for logic): [`docs/BUSINESS_RULES.md`](docs/BUSINESS_RULES.md)
 
+## Chat agent (home page)
+
+The home page is a chat: the user describes what they want, and the agent answers with the top 5 matching places.
+
+1. DeepSeek reads the conversation and returns a structured intent (dishes, categories, place type, keywords, distance), checked against the real catalog.
+2. The database returns real places near the user that match it (`src/lib/agent-core.ts` ranks them).
+3. DeepSeek picks the top 5 from those candidates only and explains each pick. Ids it invents are discarded.
+
+Set `DEEPSEEK_API_KEY` (optional: `DEEPSEEK_MODEL`, `DEEPSEEK_BASE_URL`). Without a key, or if a call fails, the chat falls back to keyword matching. Code: `src/lib/agent.ts`, `src/app/api/chat/route.ts`, `src/components/ChatAgent.tsx`. The API allows 10 requests per minute per IP.
+
 ## What's in the MVP
 
 | Feature | Stories / rules |

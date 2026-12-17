@@ -110,6 +110,8 @@ export type RestaurantSearch = {
   categorySlug?: string;
   type?: string;
   sort?: "relevance" | "distance";
+  /** Max results; defaults to config.search.resultLimit. */
+  limit?: number;
 };
 
 type RestaurantRow = {
@@ -249,7 +251,7 @@ export function findRestaurants(s: RestaurantSearch): { results: RestaurantResul
     return b.score - a.score || a.distanceKm - b.distanceKm;
   });
 
-  return { results: results.slice(0, config.search.resultLimit), filteredByFood: !!linksByRestaurant };
+  return { results: results.slice(0, s.limit ?? config.search.resultLimit), filteredByFood: !!linksByRestaurant };
 }
 
 export type RestaurantDetail = RestaurantRow & {
