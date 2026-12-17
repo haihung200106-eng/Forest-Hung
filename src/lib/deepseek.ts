@@ -13,7 +13,7 @@ export function deepseekEnabled(): boolean {
 
 export async function deepseekChat(
   messages: ChatMessage[],
-  opts: { temperature?: number; maxTokens?: number; json?: boolean; timeoutMs?: number } = {},
+  opts: { temperature?: number; maxTokens?: number; json?: boolean; thinking?: boolean; timeoutMs?: number } = {},
 ): Promise<string> {
   const key = process.env.DEEPSEEK_API_KEY;
   if (!key) throw new Error("DEEPSEEK_API_KEY is not set");
@@ -29,6 +29,9 @@ export async function deepseekChat(
       temperature: opts.temperature ?? 0.7,
       max_tokens: opts.maxTokens ?? 1024,
       stream: false,
+      // deepseek-flash thinks by default, which is slow and can leave the JSON answer empty or
+      // cut off. The agent's tasks are simple extraction and ranking, so turn it off.
+      thinking: { type: opts.thinking ? "enabled" : "disabled" },
       // JSON mode: the prompt must also mention "json" and describe the shape.
       ...(opts.json ? { response_format: { type: "json_object" } } : {}),
     }),
